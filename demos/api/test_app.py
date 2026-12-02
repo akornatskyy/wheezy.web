@@ -31,7 +31,7 @@ class WSGIAPIClient(WSGIClient):
 # region: mixins
 
 
-class TaskMixin(object):
+class TaskMixin:
     def list_task(self):
         assert 200 == self.client.get(self.path_for("task_list"))
         return self.client.json

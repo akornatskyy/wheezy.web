@@ -1,25 +1,25 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from time import time
 
 from factory import Factory
 from lockout import locker, signin_alert
-from membership.models import Credential, Registration, account_types
-from membership.validation import (
-    credential_validator,
-    password_match_validator,
-    registration_validator,
-)
 from shared.authorization import RedirectQueryStringReturnPathMixin
 from wheezy.core.collections import attrdict
 from wheezy.core.descriptors import attribute
 from wheezy.http import none_cache_profile
 from wheezy.security import Principal
 
+from membership.models import Credential, Registration, account_types
+from membership.validation import (
+    credential_validator,
+    password_match_validator,
+    registration_validator,
+)
 from wheezy.web import handler_cache
 from wheezy.web.authorization import authorize
 from wheezy.web.handlers import BaseHandler
 
-UTC = timezone.utc
+UTC = UTC
 
 
 class MembershipBaseHandler(BaseHandler):

@@ -1,7 +1,7 @@
 from models import Greeting
 
 
-class Repository(object):
+class Repository:
     def __init__(self, db):
         self.db = db
 

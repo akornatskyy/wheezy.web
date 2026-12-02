@@ -29,10 +29,7 @@ no_cache_profile = CacheProfile("none", no_store=True, enabled=True)
 class WelcomeHandler(BaseHandler):
     def get(self):
         response = HTTPResponse()
-        response.write(
-            "Hello World! It is %s."
-            % datetime.now().time().strftime("%H:%M:%S")
-        )
+        response.write(f"Hello World! It is {datetime.now().time():%H:%M:%S}.")
         return response
 
 
@@ -40,23 +37,20 @@ class Welcome2Handler(BaseHandler):
     @handler_cache(public_cache_profile)
     def get(self):
         response = HTTPResponse()
-        response.write(
-            "Hello World! It is %s."
-            % datetime.now().time().strftime("%H:%M:%S")
-        )
+        response.write(f"Hello World! It is {datetime.now().time():%H:%M:%S}.")
         return response
 
 
 def now(request):
     response = HTTPResponse()
-    response.write("It is %s." % datetime.now().time().strftime("%H:%M:%S"))
+    response.write(f"It is {datetime.now().time():%H:%M:%S}.")
     return response
 
 
 @response_cache(public_cache_profile)
 def now2(request):
     response = HTTPResponse()
-    response.write("It is %s." % datetime.now().time().strftime("%H:%M:%S"))
+    response.write(f"It is {datetime.now().time():%H:%M:%S}.")
     return response
 
 

@@ -18,7 +18,7 @@ def setup_authorization_return_path():
 class RedirectCookieReturnPathHandler(BaseHandler):
     def __init__(self, request, route_name):
         self.route_name = route_name
-        super(RedirectCookieReturnPathHandler, self).__init__(request)
+        super().__init__(request)
 
     def get(self):
         if self.request.ajax:
@@ -45,7 +45,7 @@ class RedirectCookieReturnPathHandler(BaseHandler):
         return redirect(url)
 
 
-class RedirectCookieReturnPathMixin(object):
+class RedirectCookieReturnPathMixin:
     def redirect_to_return_path(self):
         return_path = self.request.cookies.get("return_path")
         if return_path:
@@ -71,7 +71,7 @@ class RedirectCookieReturnPathMixin(object):
 class RedirectQueryStringReturnPathHandler(BaseHandler):
     def __init__(self, request, route_name):
         self.route_name = route_name
-        super(RedirectQueryStringReturnPathHandler, self).__init__(request)
+        super().__init__(request)
 
     def get(self):
         if self.request.ajax:
@@ -91,7 +91,7 @@ class RedirectQueryStringReturnPathHandler(BaseHandler):
         return redirect(url)
 
 
-class RedirectQueryStringReturnPathMixin(object):
+class RedirectQueryStringReturnPathMixin:
     def redirect_to_return_path(self):
         return_path = self.request.get_param("return_path")
         if return_path:

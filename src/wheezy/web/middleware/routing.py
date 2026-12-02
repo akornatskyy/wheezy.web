@@ -1,7 +1,7 @@
 from wheezy.core.collections import attrdict
 
 
-class PathRoutingMiddleware(object):
+class PathRoutingMiddleware:
     """path routing middleware"""
 
     __slots__ = "match"

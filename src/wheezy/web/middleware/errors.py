@@ -7,7 +7,7 @@ from wheezy.http.response import internal_error, not_found
 from wheezy.web.handlers.base import RedirectRouteHandler
 
 
-class HTTPErrorMiddleware(object):
+class HTTPErrorMiddleware:
     """http error middleware"""
 
     def __init__(self, error_mapping, logger, extra_provider=None):

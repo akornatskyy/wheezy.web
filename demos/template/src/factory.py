@@ -5,7 +5,7 @@ from wheezy.core.descriptors import attribute
 from wheezy.core.introspection import import_name
 
 
-class Factory(object):
+class Factory:
     def __init__(self, session_name, **context):
         self.context = context
         self.session = sessions[session_name]()
@@ -26,7 +26,7 @@ class Factory(object):
         )
 
 
-class RepositoryFactory(object):
+class RepositoryFactory:
     def __init__(self, session):
         self.session = session
 
@@ -44,7 +44,7 @@ def mock_sessions():
 # region: configuration details
 mode = config.get("runtime", "mode")
 MembershipPersistence = import_name(
-    "membership.repository.%s." "MembershipRepository" % mode
+    f"membership.repository.{mode}.MembershipRepository"
 )
 if mode == "mock":
     from membership.repository.mock import (

@@ -1,3 +1,5 @@
+from wheezy.routing import url
+
 from public.web.views import (
     WelcomeHandler,
     http400,
@@ -6,7 +8,6 @@ from public.web.views import (
     http500,
     static_file,
 )
-from wheezy.routing import url
 
 public_urls = [url("home", WelcomeHandler, name="home")]
 

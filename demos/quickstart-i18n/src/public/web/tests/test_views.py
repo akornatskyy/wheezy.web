@@ -3,7 +3,7 @@ import unittest
 try:
     import json
 except ImportError:  # pragma: nocover
-    json = None  # noqa
+    json = None
 
 from app import main
 from wheezy.http.functional import WSGIClient

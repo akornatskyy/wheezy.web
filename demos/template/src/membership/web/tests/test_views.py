@@ -39,7 +39,7 @@ class SignUpPage(PageMixin):
 # region: mixins
 
 
-class SignInMixin(object):
+class SignInMixin:
     def signin(self, username, password):
         client = self.client
         assert 200 == client.get("/en/signin")
@@ -53,7 +53,7 @@ class SignInMixin(object):
         return page.ajax_submit(username=username, password=password)
 
 
-class SignUpMixin(object):
+class SignUpMixin:
     def signup(self, **kwargs):
         client = self.client
         assert 200 == client.get("/en/signup")
@@ -67,7 +67,7 @@ class SignUpMixin(object):
         return page.ajax_submit(**kwargs)
 
 
-class SignOutMixin(object):
+class SignOutMixin:
     def signout(self):
         client = self.client
         assert AUTH_COOKIE in self.client.cookies

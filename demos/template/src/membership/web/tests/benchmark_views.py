@@ -1,10 +1,11 @@
+from wheezy.core.json import json_encode
+from wheezy.http.functional import BenchmarkMixin
+
 from membership.web.tests.test_views import (
     MembershipTestCase,
     SignInTestCase,
     SignUpTestCase,
 )
-from wheezy.core.json import json_encode
-from wheezy.http.functional import BenchmarkMixin
 
 try:
     json_encode({})

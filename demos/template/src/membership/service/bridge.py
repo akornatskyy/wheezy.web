@@ -1,7 +1,8 @@
 from config import translations
-from membership.models import Credential, Registration, account_types
 from wheezy.core.descriptors import attribute
 from wheezy.validation.mixin import ErrorsMixin
+
+from membership.models import Credential, Registration, account_types
 
 account_types = tuple(dict(account_types).keys())
 translations = translations.domains["membership"]

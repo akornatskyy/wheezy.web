@@ -4,7 +4,7 @@ import unittest
 try:
     import json
 except ImportError:  # pragma: nocover
-    json = None  # noqa
+    json = None
 
 from app import main
 from config import template_engine

@@ -81,7 +81,7 @@ def accept_json(**kwargs):
                 return bad_request()
             unexpected = frozenset(self.request.form.keys()) - supported
             if unexpected:
-                self.error("Unexpected keys: %s" % ", ".join(unexpected))
+                self.error(f"Unexpected keys: {', '.join(unexpected)}")
                 return self.error_response(status_code=400)
             return handler(self)
 
@@ -123,7 +123,7 @@ task_cache_profile = CacheProfile(
 # region: cache dependency keys
 
 
-class keys(object):  # noqa: N801
+class keys:  # noqa: N801
     @staticmethod
     def task_list():
         return "tals:"
@@ -261,7 +261,7 @@ tasks = {
 # region: factory
 
 
-class Factory(object):
+class Factory:
     def __init__(self, session_name, context):
         self.context = context
         self.session = sessions[session_name]()

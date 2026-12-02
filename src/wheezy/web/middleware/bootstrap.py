@@ -40,6 +40,5 @@ def bootstrap_defaults(url_mapping=None):
 
         options.setdefault("XSRF_NAME", "_x")
         options.setdefault("RESUBMISSION_NAME", "_c")
-        return None
 
     return load

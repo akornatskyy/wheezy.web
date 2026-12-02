@@ -332,7 +332,7 @@ class RedirectRouteHandler(BaseHandler):
     def __init__(self, request, route_name, **route_args):
         self.route_name = route_name
         self.route_args = route_args
-        super(RedirectRouteHandler, self).__init__(request)
+        super().__init__(request)
 
     def get(self):
         return self.redirect_for(self.route_name, **self.route_args)
@@ -358,7 +358,7 @@ class PermanentRedirectRouteHandler(BaseHandler):
     def __init__(self, request, route_name, **route_args):
         self.route_name = route_name
         self.route_args = route_args
-        super(PermanentRedirectRouteHandler, self).__init__(request)
+        super().__init__(request)
 
     def get(self):
         return permanent_redirect(

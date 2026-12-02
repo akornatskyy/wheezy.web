@@ -3,7 +3,7 @@ from wheezy.http import method_not_allowed
 new = object.__new__
 
 
-class MethodHandler(object):
+class MethodHandler:
     """Represents the most generic handler. It serves dispatcher purpose
     for HTTP request method (GET, POST, etc). Base class for all
     handlers.

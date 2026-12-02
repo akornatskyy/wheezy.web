@@ -21,7 +21,7 @@ class FileHandler(MethodHandler):
 
     def __init__(self, request, root):
         self.root = root
-        super(FileHandler, self).__init__(request)
+        super().__init__(request)
 
     def head(self):
         return self.get(skip_body=True)

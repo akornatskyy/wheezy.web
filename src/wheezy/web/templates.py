@@ -1,4 +1,4 @@
-class MakoTemplate(object):
+class MakoTemplate:
     """Integration with Mako templates."""
 
     __slots__ = "template_lookup"
@@ -35,7 +35,7 @@ class MakoTemplate(object):
         return template.render(**kwargs)
 
 
-class MakoCacheImpl(object):
+class MakoCacheImpl:
     __slots__ = ("cache", "prefix")
 
     pass_context = False
@@ -64,7 +64,7 @@ class MakoCacheImpl(object):
         raise NotImplementedError()
 
 
-class TenjinTemplate(object):
+class TenjinTemplate:
     """Integration with Tenjin templates."""
 
     __slots__ = ("engine", "helpers")
@@ -87,7 +87,7 @@ class TenjinTemplate(object):
         try:  # pragma: nocover
             from webext import escape_html as escape
         except ImportError:  # pragma: nocover
-            from tenjin.helpers import escape  # noqa
+            from tenjin.helpers import escape
 
         self.helpers = {
             "to_str": str,
@@ -111,7 +111,7 @@ class TenjinTemplate(object):
         return self.engine.render(template_name, kwargs, self.helpers)
 
 
-class Jinja2Template(object):
+class Jinja2Template:
     """Integration with Jinja2 templates."""
 
     def __init__(self, env):
@@ -122,7 +122,7 @@ class Jinja2Template(object):
         return self.env.get_template(template_name).render(kwargs)
 
 
-class WheezyTemplate(object):
+class WheezyTemplate:
     """Integration with wheezy.template."""
 
     def __init__(self, engine):

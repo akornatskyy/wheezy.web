@@ -1,9 +1,10 @@
-from public.web.tests.test_views import ErrorTestCase, PublicTestCase
 from wheezy.http.functional import BenchmarkMixin
+
+from public.web.tests.test_views import ErrorTestCase, PublicTestCase
 
 
 class PublicBenchmarkTestCase(PublicTestCase, ErrorTestCase, BenchmarkMixin):
-    def test_benchmark(self):  # noqa: N802
+    def test_benchmark(self):
         """Perform bachmark and print results."""
         b = self.benchmark(
             (
@@ -28,7 +29,7 @@ class PublicBenchmarkTestCase(PublicTestCase, ErrorTestCase, BenchmarkMixin):
 
 
 class StaticFilesBenchmarkTestCase(PublicTestCase, BenchmarkMixin):
-    def test_benchmark(self):  # noqa: N802
+    def test_benchmark(self):
         """Perform bachmark and print results."""
         b = self.benchmark(
             (

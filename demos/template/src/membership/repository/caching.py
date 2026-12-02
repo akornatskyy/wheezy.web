@@ -1,13 +1,14 @@
 from config import cache
-from membership.repository import keys
 from wheezy.caching.patterns import Cached, key_builder
+
+from membership.repository import keys
 
 kb = key_builder(key_prefix="mbr")
 cached = Cached(cache, kb, time=3600 * 24, namespace="membership")
 cached_long = Cached(cache, kb, time=3600, namespace="membership")
 
 
-class MembershipRepository(object):
+class MembershipRepository:
     def __init__(self, inner):
         self.inner = inner
 

@@ -10,12 +10,12 @@ from wheezy.web.handlers.template import TemplateHandler, template_handler
 
 __all__ = (
     "BaseHandler",
+    "FileHandler",
+    "MethodHandler",
     "RedirectRouteHandler",
+    "TemplateHandler",
+    "file_handler",
     "permanent_redirect_handler",
     "redirect_handler",
-    "FileHandler",
-    "file_handler",
-    "MethodHandler",
-    "TemplateHandler",
     "template_handler",
 )

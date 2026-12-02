@@ -1,9 +1,10 @@
+from wheezy.http.functional import BenchmarkMixin
+
 from public.web.tests.test_views import (
     ErrorTestCase,
     PublicTestCase,
     StaticFilesTestCase,
 )
-from wheezy.http.functional import BenchmarkMixin
 
 
 class PublicBenchmarkTestCase(PublicTestCase, ErrorTestCase, BenchmarkMixin):

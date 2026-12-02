@@ -1,7 +1,7 @@
 from config import config
 
 
-class Factory(object):
+class Factory:
     def __init__(self, session_name, **context):
         self.context = context
         self.session = sessions[session_name]()
@@ -15,7 +15,7 @@ class Factory(object):
         self.session.__exit__(exc_value, exc_value, traceback)
 
 
-class RepositoryFactory(object):
+class RepositoryFactory:
     def __init__(self, session):
         self.session = session
 

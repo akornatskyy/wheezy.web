@@ -1,8 +1,9 @@
-from hello.service.bridge import HelloService
 from wheezy.core.descriptors import attribute
 
+from hello.service.bridge import HelloService
 
-class HelloFactoryMixin(object):
+
+class HelloFactoryMixin:
     @attribute
     def hello(self):
         context = self.context

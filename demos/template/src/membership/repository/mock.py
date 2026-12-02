@@ -1,12 +1,13 @@
 from config import translations
+from wheezy.core.introspection import looks
+
 from membership.repository.contract import IMembershipRepository
 from membership.repository.samples import db
-from wheezy.core.introspection import looks
 
 translations = translations.domains["membership"]
 
 
-class MembershipRepository(object):
+class MembershipRepository:
     def __init__(self, session):
         # ensure session is entered
         session.cursor()

@@ -22,26 +22,26 @@ def update():
         with cd(name):
             run("make install po")
             sudo("cp content/maintenance.html /usr/share/nginx/www")
-        run("rm -f current && ln -s %s current" % name)
+        run(f"rm -f current && ln -s {name} current")
 
 
 def config():
-    with cd("%s/etc/" % CURRENT_PATH):
-        run("cp *.conf *.ini %s" % ETC_PATH)
+    with cd(f"{CURRENT_PATH}/etc/"):
+        run(f"cp *.conf *.ini {ETC_PATH}")
     # sysctl
-    with cd("%s/etc/" % CURRENT_PATH):
-        run("cp *.conf *.ini %s" % ETC_PATH)
+    with cd(f"{CURRENT_PATH}/etc/"):
+        run(f"cp *.conf *.ini {ETC_PATH}")
     with cd("/etc/sysctl.d"):
         sudo("rm -f boc.conf")
-        sudo("ln -s %s/sysctl.conf boc.conf" % ETC_PATH)
+        sudo(f"ln -s {ETC_PATH}/sysctl.conf boc.conf")
         sudo("sysctl -f boc.conf")
     # nginx
     with cd("/etc/nginx/sites-available"):
-        sudo("rm -f %s.conf" % NAME)
-        sudo("ln -s %s/nginx.conf %s.conf" % (ETC_PATH, NAME))
+        sudo(f"rm -f {NAME}.conf")
+        sudo(f"ln -s {ETC_PATH}/nginx.conf {NAME}.conf")
     with cd("/etc/nginx/sites-enabled"):
-        sudo("rm -f %s.conf" % NAME)
-        sudo("ln -s /etc/nginx/sites-available/%s.conf" % NAME)
+        sudo(f"rm -f {NAME}.conf")
+        sudo(f"ln -s /etc/nginx/sites-available/{NAME}.conf")
     sudo("rm -f /etc/nginx/sites-enabled/default")
     sudo("/usr/sbin/nginx -s quit && sleep 5")
     sudo("/etc/init.d/uwsgi stop")
@@ -50,21 +50,21 @@ def config():
     sudo("/etc/init.d/memcached stop")
     with cd("/etc"):
         sudo("rm -f memcached.conf")
-        sudo("ln -s %s/memcached.conf" % ETC_PATH)
+        sudo(f"ln -s {ETC_PATH}/memcached.conf")
     sudo("/etc/init.d/memcached start")
     # uwsgi
     with cd("/etc/uwsgi/apps-available"):
-        sudo("rm -f %s.ini" % NAME)
-        sudo("ln -s %s/config.ini %s.ini" % (ETC_PATH, NAME))
+        sudo(f"rm -f {NAME}.ini")
+        sudo(f"ln -s {ETC_PATH}/config.ini {NAME}.ini")
     with cd("/etc/uwsgi/apps-enabled"):
-        sudo("rm -f %s.ini" % NAME)
-        sudo("ln -s /etc/uwsgi/apps-available/%s.ini" % NAME)
+        sudo(f"rm -f {NAME}.ini")
+        sudo(f"ln -s /etc/uwsgi/apps-available/{NAME}.ini")
     sudo("/etc/init.d/uwsgi start")
 
 
 def install():
-    sudo("mkdir -p %s %s" % (ETC_PATH, LIB_PATH))
-    sudo("chown -R %s %s %s" % (USER, ETC_PATH, LIB_PATH))
+    sudo(f"mkdir -p {ETC_PATH} {LIB_PATH}")
+    sudo(f"chown -R {USER} {ETC_PATH} {LIB_PATH}")
     update()
 
 
@@ -101,16 +101,14 @@ def restart():
 
 def flush_cache():
     sudo(
-        "echo flush_all | socat unix-connect:/var/tmp/memcached-%s.sock -"
-        % NAME
+        f"echo flush_all | socat unix-connect:/var/tmp/memcached-{NAME}.sock -"
     )
 
 
 def cache_stats():
     with hide("output", "running"):
         stats = sudo(
-            "echo stats | socat unix-connect:"
-            "/var/tmp/memcached-%s.sock -" % NAME
+            f"echo stats | socat unix-connect:/var/tmp/memcached-{NAME}.sock -"
         )
         items = dict(
             (r[1], r[2].strip())
@@ -119,13 +117,9 @@ def cache_stats():
         c = float(items["cmd_get"])
         h = c and 100.0 * float(items["get_hits"]) / c or 0.0
         print(
-            "Cache: %.2f%% hit rate, %.2fM gets, %.2fG read, %.2f days"
-            % (
-                h,
-                c / 1e6,
-                float(items["bytes_read"]) / pow(1024, 3),
-                float(items["uptime"]) / 86400.0,
-            )
+            f"Cache: {h:.2f}% hit rate, {c / 1e6:.2f}M gets, "
+            f"{float(items['bytes_read']) / pow(1024, 3):.2f}G read, "
+            f"{float(items['uptime']) / 86400.0:.2f} days"
         )
 
 

@@ -83,7 +83,7 @@ def lockout_by_ip(
 
 
 def key_func_by_id_ip(h):
-    return "idip:%s:%s" % (h.principal.id, h.request.environ["REMOTE_ADDR"])
+    return f"idip:{h.principal.id}:{h.request.environ['REMOTE_ADDR']}"
 
 
 def lockout_by_id_ip(

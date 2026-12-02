@@ -1,4 +1,4 @@
-class IMembershipRepository(object):  # pragma: nocover
+class IMembershipRepository:  # pragma: nocover
     def list_password_questions(self, locale):
         return sorted([])
 

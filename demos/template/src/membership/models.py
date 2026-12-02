@@ -8,18 +8,18 @@ def _(s):
 account_types = (("user", _("User")), ("business", _("Business")))
 
 
-class Credential(object):
+class Credential:
     username = ""
     password = ""
 
 
-class Account(object):
+class Account:
     email = ""
     display_name = ""
     account_type = "user"
 
 
-class Registration(object):
+class Registration:
     question_id = "0"
     answer = ""
     date_of_birth = date.min
