@@ -1,6 +1,6 @@
 from urllib.parse import quote
 
-from wheezy.core.url import urlparts  # noqa: I202
+from wheezy.core.url import urlparts
 from wheezy.http import HTTPCookie, ajax_redirect, redirect
 
 from wheezy.web.handlers.base import BaseHandler

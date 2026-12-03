@@ -24,7 +24,7 @@ class CreateAccountTestCase(MembershipServiceTestCase):
 
         assert not self.service.create_account(r)
 
-        assert 1 == len(self.service.errors)
+        assert len(self.service.errors) == 1
         assert "username" in self.service.errors
         f.membership.has_account.assert_called_once_with(r.credential.username)
 
@@ -40,7 +40,7 @@ class CreateAccountTestCase(MembershipServiceTestCase):
 
         assert not self.service.create_account(r)
 
-        assert 1 == len(self.service.errors)
+        assert len(self.service.errors) == 1
         assert "username" in self.service.errors
         f.membership.has_account.assert_called_once_with(r.credential.username)
 

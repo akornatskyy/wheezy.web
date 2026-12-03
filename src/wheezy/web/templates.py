@@ -45,7 +45,7 @@ class MakoCacheImpl:
         self.prefix = cache.id
 
     def get_or_create(self, key, creation_function, **kwargs):
-        namespace = kwargs.get("namespace", None)
+        namespace = kwargs.get("namespace")
         value = self.cache.get(self.prefix + key, namespace)
         if value is None:
             value = creation_function()

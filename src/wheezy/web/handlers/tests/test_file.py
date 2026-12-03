@@ -28,33 +28,33 @@ class FileHandlerTestCase(unittest.TestCase):
         """
         self.route_args["path"] = "../forbidden.txt"
         response = self.handler.get()
-        assert 403 == response.status_code
+        assert response.status_code == 403
 
     def test_get_not_found(self):
         """Requested file not found, respond with HTTP not found."""
         self.route_args["path"] = "not_found.txt"
         response = self.handler.get()
-        assert 404 == response.status_code
+        assert response.status_code == 404
 
     def test_get_not_a_file(self):
         """Requested path is valid but it is not a file."""
         self.route_args["path"] = "tests"
         response = self.handler.get()
-        assert 403 == response.status_code
+        assert response.status_code == 403
 
     def test_get_file(self):
         """Requested path is valid."""
         self.route_args["path"] = "tests/test_file.py"
         response = self.handler.get()
-        assert 200 == response.status_code
-        assert "text/x-python" == response.content_type
+        assert response.status_code == 200
+        assert response.content_type == "text/x-python"
         assert response.encoding is None
 
     def test_head(self):
         """Requested with HTTP HEAD method."""
         self.route_args["path"] = "tests/test_file.py"
         response = self.handler.head()
-        assert 200 == response.status_code
+        assert response.status_code == 200
         assert not response.buffer
 
 
@@ -74,4 +74,4 @@ class FileHandlerFactoryTestCase(unittest.TestCase):
         """get."""
         self.route_args["path"] = "tests/test_file.py"
         response = file_handler(rootdir)(self.mock_request)
-        assert 200 == response.status_code
+        assert response.status_code == 200

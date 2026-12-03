@@ -16,14 +16,14 @@ class HandlerTransformsTestCase(unittest.TestCase):
         """
 
         def transform(request, response):
-            assert "request" == request
+            assert request == "request"
             return response + "-transformed"
 
         mock_handler = Mock()
         mock_handler.request = "request"
         mock_handler_method = Mock(return_value="response")
         handler = handler_transforms(transform)(mock_handler_method)
-        assert "response-transformed" == handler(mock_handler)
+        assert handler(mock_handler) == "response-transformed"
 
     def test_multiple_strategy(self):
         """A multiple transforms supplied.
@@ -34,11 +34,11 @@ class HandlerTransformsTestCase(unittest.TestCase):
         """
 
         def transform_a(request, response):
-            assert "request" == request
+            assert request == "request"
             return response + "-A"
 
         def transform_b(request, response):
-            assert "request" == request
+            assert request == "request"
             return response + "-B"
 
         mock_handler = Mock()
@@ -47,4 +47,4 @@ class HandlerTransformsTestCase(unittest.TestCase):
         handler = handler_transforms(transform_a, transform_b)(
             mock_handler_method
         )
-        assert "response-A-B" == handler(mock_handler)
+        assert handler(mock_handler) == "response-A-B"

@@ -19,7 +19,7 @@ class AuthorizeTestCase(unittest.TestCase):
         mock_handler_method = Mock()
         handler = authorize()(mock_handler_method)
         response = handler(mock_handler)
-        assert 401 == response.status_code
+        assert response.status_code == 401
 
     def test_check_authenticated(self):
         """Check if call is authenticated.
@@ -32,7 +32,7 @@ class AuthorizeTestCase(unittest.TestCase):
         mock_handler.principal = "UserA"
         mock_handler_method = Mock(return_value="response")
         handler = authorize()(mock_handler_method)
-        assert "response" == handler(mock_handler)
+        assert handler(mock_handler) == "response"
         mock_handler_method.assert_called_once_with(mock_handler)
 
     def test_check_authorized_but_not_authenticated(self):
@@ -47,7 +47,7 @@ class AuthorizeTestCase(unittest.TestCase):
         mock_handler_method = Mock()
         handler = authorize(roles=("admin",))(mock_handler_method)
         response = handler(mock_handler)
-        assert 401 == response.status_code
+        assert response.status_code == 401
 
     def test_check_not_authorized(self):
         """Check if call is not authorized.
@@ -63,7 +63,7 @@ class AuthorizeTestCase(unittest.TestCase):
         mock_handler_method = Mock()
         handler = authorize(roles=("admin",))(mock_handler_method)
         response = handler(mock_handler)
-        assert 403 == response.status_code
+        assert response.status_code == 403
 
     def test_check_authorized(self):
         """Check if call is authorized.
@@ -78,7 +78,7 @@ class AuthorizeTestCase(unittest.TestCase):
         mock_handler.principal = mock_principal
         mock_handler_method = Mock(return_value="response")
         handler = authorize(roles=("admin",))(mock_handler_method)
-        assert "response" == handler(mock_handler)
+        assert handler(mock_handler) == "response"
 
     def test_wrapped(self):
         """Check decorators"""
@@ -89,7 +89,7 @@ class AuthorizeTestCase(unittest.TestCase):
         def get(self):
             return "response"
 
-        assert "response" == get(mock_handler)
+        assert get(mock_handler) == "response"
 
 
 class SecureTestCase(unittest.TestCase):
@@ -114,9 +114,9 @@ class SecureTestCase(unittest.TestCase):
         mock_handler_method = Mock()
         handler = secure()(mock_handler_method)
         response = handler(mock_handler)
-        assert 301 == response.status_code
+        assert response.status_code == 301
         location = dict(response.headers)["Location"]
-        assert "https://localhost:8080/en/signin" == location
+        assert location == "https://localhost:8080/en/signin"
 
     def test_check_secure(self):
         """Check if request is secure."""
@@ -124,14 +124,14 @@ class SecureTestCase(unittest.TestCase):
         mock_handler.request.secure = True
         mock_handler_method = Mock(return_value="response")
         handler = secure()(mock_handler_method)
-        assert "response" == handler(mock_handler)
+        assert handler(mock_handler) == "response"
 
     def test_check_not_enabled(self):
         """Check if request is secure."""
         mock_handler = Mock()
         mock_handler_method = Mock(return_value="response")
         handler = secure(enabled=False)(mock_handler_method)
-        assert "response" == handler(mock_handler)
+        assert handler(mock_handler) == "response"
 
     def test_wrapped(self):
         """Check decorators"""
@@ -142,4 +142,4 @@ class SecureTestCase(unittest.TestCase):
         def get(self):
             return "response"
 
-        assert "response" == get(mock_handler)
+        assert get(mock_handler) == "response"

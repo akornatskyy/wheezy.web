@@ -115,7 +115,7 @@ def cache_stats():
             for r in [i.split(" ") for i in stats.split("\n")[:-1]]
         )
         c = float(items["cmd_get"])
-        h = c and 100.0 * float(items["get_hits"]) / c or 0.0
+        h = (c and 100.0 * float(items["get_hits"]) / c) or 0.0
         print(
             f"Cache: {h:.2f}% hit rate, {c / 1e6:.2f}M gets, "
             f"{float(items['bytes_read']) / pow(1024, 3):.2f}G read, "

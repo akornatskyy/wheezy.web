@@ -18,7 +18,7 @@ class PathRoutingMiddlewareTestCase(unittest.TestCase):
         mock_path_router = Mock()
         mock_path_router.match.return_value = (None, {})
         middleware = PathRoutingMiddleware(mock_path_router)
-        assert "response" == middleware(mock_request, mock_following)
+        assert middleware(mock_request, mock_following) == "response"
         assert "route_args" in mock_request.environ
         mock_path_router.match.assert_called_once_with("en/signin")
 
@@ -42,7 +42,7 @@ class PathRoutingMiddlewareTestCase(unittest.TestCase):
         mock_handler = Mock(return_value="response")
         mock_path_router.match.return_value = (mock_handler, {"locale": "en"})
         middleware = PathRoutingMiddleware(mock_path_router)
-        assert "response" == middleware(mock_request, None)
+        assert middleware(mock_request, None) == "response"
         mock_path_router.match.assert_called_once_with("en/signin")
         assert "route_args" in mock_request.environ
         mock_handler.assert_called_once_with(mock_request)

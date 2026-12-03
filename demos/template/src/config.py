@@ -1,16 +1,8 @@
 import logging
 import os
 import sys
+from configparser import ConfigParser
 from datetime import timedelta
-
-try:  # pragma: nocover
-    from ConfigParser import ConfigParser
-
-    config = ConfigParser()
-except ImportError:  # pragma: nocover
-    from configparser import ConfigParser
-
-    config = ConfigParser(strict=False)
 
 from shared.authorization import setup_authorization_return_path
 from tracing import ERROR_REPORT_FORMAT, error_report_extra_provider
@@ -21,6 +13,7 @@ from wheezy.security.crypto import Ticket
 from wheezy.security.crypto.comp import aes128, sha1, sha256, sha512
 
 root_dir = os.path.join(os.path.dirname(__file__), "..")
+config = ConfigParser(strict=False)
 config.read(
     os.getenv(
         "CONFIG",

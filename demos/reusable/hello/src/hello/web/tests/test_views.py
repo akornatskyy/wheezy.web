@@ -17,5 +17,5 @@ class HelloTestCase(unittest.TestCase):
         return "/" + path_for("hello:" + name, **kwargs)
 
     def test_welcome(self):
-        assert 200 == self.client.get(self.path_for("welcome"))
+        assert self.client.get(self.path_for("welcome")) == 200
         assert "Hello World!" in self.client.content

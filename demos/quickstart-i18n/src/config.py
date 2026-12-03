@@ -1,16 +1,8 @@
 import logging
 import os
 import sys
+from configparser import ConfigParser
 from datetime import timedelta
-
-try:  # pragma: nocover
-    from ConfigParser import ConfigParser
-
-    config = ConfigParser()
-except ImportError:  # pragma: nocover
-    from configparser import ConfigParser
-
-    config = ConfigParser(strict=False)
 
 from public import __version__
 from tracing import ERROR_REPORT_FORMAT, error_report_extra_provider
@@ -29,6 +21,7 @@ from wheezy.template.preprocessor import Preprocessor
 from wheezy.web.templates import WheezyTemplate
 
 root_dir = os.path.join(os.path.dirname(__file__), "..")
+config = ConfigParser(strict=False)
 config.read(
     os.getenv(
         "CONFIG",

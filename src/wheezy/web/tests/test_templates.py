@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import tenjin
-from mako import cache, lookup  # noqa: I100
+from mako import cache, lookup
 
 from wheezy.web.templates import (
     Jinja2Template,
@@ -53,7 +53,7 @@ class MakoTemplateTestCase(unittest.TestCase):
         gt = self.mock_template_lookup_class.return_value.get_template
         gt.return_value.render.return_value = "html"
         template = MakoTemplate()
-        assert "html" == template("signin.html", {"user": "john"})
+        assert template("signin.html", {"user": "john"}) == "html"
 
         gt.assert_called_once_with("signin.html")
         gt.return_value.render.assert_called_once_with(user="john")
@@ -71,7 +71,7 @@ class MakoCacheImplTestCase(unittest.TestCase):
 
     def test_init(self):
         """__init__."""
-        assert "prefix-" == self.cache.prefix
+        assert self.cache.prefix == "prefix-"
         assert self.mock_cache == self.cache.cache
 
     def test_not_implemented(self):
@@ -88,8 +88,14 @@ class MakoCacheImplTestCase(unittest.TestCase):
         """Requested item is missing in cache."""
         self.mock_cache.get.return_value = None
         mock_creation_function = Mock(return_value="html")
-        assert "html" == self.cache.get_or_create(
-            "key", mock_creation_function, namespace="namespace", time="100"
+        assert (
+            self.cache.get_or_create(
+                "key",
+                mock_creation_function,
+                namespace="namespace",
+                time="100",
+            )
+            == "html"
         )
         self.mock_cache.get.assert_called_once_with("prefix-key", "namespace")
         self.mock_cache.add.assert_called_once_with(
@@ -100,8 +106,14 @@ class MakoCacheImplTestCase(unittest.TestCase):
         """Requested item found in cache."""
         self.mock_cache.get.return_value = "html"
         mock_creation_function = Mock()
-        assert "html" == self.cache.get_or_create(
-            "key", mock_creation_function, namespace="namespace", time="100"
+        assert (
+            self.cache.get_or_create(
+                "key",
+                mock_creation_function,
+                namespace="namespace",
+                time="100",
+            )
+            == "html"
         )
         self.mock_cache.get.assert_called_once_with("prefix-key", "namespace")
         assert not mock_creation_function.called
@@ -127,14 +139,14 @@ class TenjinTemplateTestCase(unittest.TestCase):
         """Check __init__ with all default values."""
         template = TenjinTemplate()
         keys = sorted(template.helpers.keys())
-        assert [
+        assert keys == [
             "cache_as",
             "capture_as",
             "captured_as",
             "escape",
             "tenjin",
             "to_str",
-        ] == keys
+        ]
         self.mock_encoding.assert_called_once_with("UTF-8")
         self.mock_cache.assert_called_once_with()
         self.mock_engine.assert_called_once_with(
@@ -162,7 +174,7 @@ class TenjinTemplateTestCase(unittest.TestCase):
         mock_render = self.mock_engine.return_value.render
         mock_render.return_value = "html"
         template = TenjinTemplate()
-        assert "html" == template("signin.html", {"user": "john"})
+        assert template("signin.html", {"user": "john"}) == "html"
         mock_render.assert_called_once_with(
             "signin.html", {"user": "john"}, template.helpers
         )
@@ -181,7 +193,7 @@ class Jinja2TemplateTestCase(unittest.TestCase):
         mock_render = mock_env.get_template.return_value.render
         mock_render.return_value = "html"
         template = Jinja2Template(mock_env)
-        assert "html" == template("signin.html", {"user": "john"})
+        assert template("signin.html", {"user": "john"}) == "html"
         mock_env.get_template.assert_called_once_with("signin.html")
         mock_render.assert_called_once_with({"user": "john"})
 
@@ -199,7 +211,7 @@ class WheezyTemplateTestCase(unittest.TestCase):
         mock_render = mock_engine.render
         mock_render.return_value = "html"
         template = WheezyTemplate(mock_engine)
-        assert "html" == template("signin.html", {"user": "john"})
+        assert template("signin.html", {"user": "john"}) == "html"
         mock_render.assert_called_once_with(
             "signin.html", {"user": "john"}, {}, {}
         )

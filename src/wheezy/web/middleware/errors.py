@@ -26,7 +26,9 @@ class HTTPErrorMiddleware:
             raise
         except Exception:
             exc_info = sys.exc_info()
-            extra = self.extra_provider and self.extra_provider(request) or {}
+            extra = (
+                self.extra_provider and self.extra_provider(request)
+            ) or {}
             self.logger.error(
                 "".join(format_exception_only(*exc_info[:2])).strip("\n"),
                 exc_info=exc_info,

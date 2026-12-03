@@ -30,4 +30,4 @@ class TemplateHandlerFactoryTestCase(unittest.TestCase):
         self.options["render_template"] = mock_render_template
         handler = template_handler("test.html", status_code=404)
         response = handler(self.mock_request)
-        assert 404 == response.status_code
+        assert response.status_code == 404

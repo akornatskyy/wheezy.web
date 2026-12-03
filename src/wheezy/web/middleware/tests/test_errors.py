@@ -20,7 +20,7 @@ class HTTPErrorMiddlewareTestCase(unittest.TestCase):
         mock_following = Mock(return_value=None)
         middleware = HTTPErrorMiddleware({404: "http404"}, None)
         response = middleware(mock_request, mock_following)
-        assert 404 == response.status_code
+        assert response.status_code == 404
 
     def test_response_status_code_is_below_400(self):
         """The following middleware returns response
@@ -32,7 +32,7 @@ class HTTPErrorMiddlewareTestCase(unittest.TestCase):
         mock_following = Mock(return_value=mock_response)
         middleware = HTTPErrorMiddleware({}, None)
         response = middleware(mock_request, mock_following)
-        assert 200 == response.status_code
+        assert response.status_code == 200
 
     def test_following_raises_error(self):
         """The following middleware raises unhandled error."""
@@ -43,7 +43,7 @@ class HTTPErrorMiddlewareTestCase(unittest.TestCase):
         middleware = HTTPErrorMiddleware({500: "http500"}, mock_logger)
         response = middleware(mock_request, mock_following)
 
-        assert 500 == response.status_code
+        assert response.status_code == 500
         assert mock_logger.error.called
 
     def test_following_raises_error_extra_info(self):
@@ -58,7 +58,7 @@ class HTTPErrorMiddlewareTestCase(unittest.TestCase):
         )
         response = middleware(mock_request, mock_following)
 
-        assert 500 == response.status_code
+        assert response.status_code == 500
         mock_extra_provider.assert_called_once_with(mock_request)
         assert mock_logger.error.called
 
@@ -90,13 +90,16 @@ class HTTPErrorMiddlewareTestCase(unittest.TestCase):
         mock_path_for = Mock(return_value="not_found")
         mock_request.options = {"path_for": mock_path_for}
         mock_request.root_path = "my_site/"
+        mock_request.urlparts.join.return_value.geturl.return_value = (
+            "http://localhost/not_found"
+        )
         mock_request.method = "GET"
         mock_request.ajax = False
         mock_request.environ = {"route_args": {"route_name": "welcome"}}
         mock_following = Mock(return_value=None)
         middleware = HTTPErrorMiddleware({404: "http404"}, None)
         response = middleware(mock_request, mock_following)
-        assert 302 == response.status_code
+        assert response.status_code == 302
 
 
 class HTTPErrorMiddlewareFactoryTestCase(unittest.TestCase):

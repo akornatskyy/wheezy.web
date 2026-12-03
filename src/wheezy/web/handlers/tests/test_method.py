@@ -18,7 +18,7 @@ class MethodHandlerTestCase(unittest.TestCase):
         for method in ["GET", "POST", "HEAD"]:
             self.mock_request.method = method
             response = MethodHandler(self.mock_request)
-            assert 405 == response.status_code
+            assert response.status_code == 405
 
     def test_call_unknown_http_method(self):
         """Ensure HTTP request method is dispatched correctly
@@ -26,7 +26,7 @@ class MethodHandlerTestCase(unittest.TestCase):
         """
         self.mock_request.method = "UNKNOWN"
         response = MethodHandler(self.mock_request)
-        assert 405 == response.status_code
+        assert response.status_code == 405
 
     def test_call(self):
         """Ensure HTTP request method is dispatched correctly."""
@@ -38,7 +38,7 @@ class MethodHandlerTestCase(unittest.TestCase):
             mock_method = patcher.start()
             mock_method.return_value = "response"
             response = MethodHandler(self.mock_request)
-            assert "response" == response
+            assert response == "response"
             patcher.stop()
 
     def test_extend_response_with_cookies(self):

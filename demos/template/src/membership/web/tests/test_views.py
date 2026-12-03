@@ -42,13 +42,13 @@ class SignUpPage(PageMixin):
 class SignInMixin:
     def signin(self, username, password):
         client = self.client
-        assert 200 == client.get("/en/signin")
+        assert client.get("/en/signin") == 200
         page = SignInPage(client)
         return page.submit(username=username, password=password)
 
     def ajax_signin(self, username, password):
         client = self.client
-        assert 200 == client.get("/en/signin")
+        assert client.get("/en/signin") == 200
         page = SignInPage(client)
         return page.ajax_submit(username=username, password=password)
 
@@ -56,13 +56,13 @@ class SignInMixin:
 class SignUpMixin:
     def signup(self, **kwargs):
         client = self.client
-        assert 200 == client.get("/en/signup")
+        assert client.get("/en/signup") == 200
         page = SignUpPage(client)
         return page.submit(**kwargs)
 
     def ajax_signup(self, **kwargs):
         client = self.client
-        assert 200 == client.get("/en/signup")
+        assert client.get("/en/signup") == 200
         page = SignUpPage(client)
         return page.ajax_submit(**kwargs)
 
@@ -73,7 +73,7 @@ class SignOutMixin:
         assert AUTH_COOKIE in self.client.cookies
         assert "Sign out</a>" in client.content
         client.get("/en/signout")
-        assert 200 == client.follow()
+        assert client.follow() == 200
         assert AUTH_COOKIE not in self.client.cookies
         assert "Sign out</a>" not in client.content
 
@@ -91,17 +91,17 @@ class MembershipTestCase(unittest.TestCase):
 
     def test_signin(self):
         """Ensure signin page is rendered"""
-        assert 200 == self.client.go("/en/signin")
+        assert self.client.go("/en/signin") == 200
         assert "- Sign In</title>" in self.client.content
 
     def test_signup(self):
         """"""
-        assert 200 == self.client.go("/en/signup")
+        assert self.client.go("/en/signup") == 200
         assert "- Sign Up</title>" in self.client.content
 
     def test_signout(self):
         """"""
-        assert 302 == self.client.go("/en/signout")
+        assert self.client.go("/en/signout") == 302
 
 
 class SignInTestCase(unittest.TestCase, SignInMixin):
@@ -115,7 +115,7 @@ class SignInTestCase(unittest.TestCase, SignInMixin):
     def test_validation_errors(self):
         """Ensure sigin page displays field validation errors."""
         errors = self.signin("", "")
-        assert 2 == len(errors)
+        assert len(errors) == 2
         assert AUTH_COOKIE not in self.client.cookies
         assert 'class="error"' in self.client.content
 
@@ -148,12 +148,12 @@ class SignInTestCase(unittest.TestCase, SignInMixin):
 
         # after 3rd attempt the access is forbidden
         self.signin("test", "password")
-        assert 403 == self.client.follow()
+        assert self.client.follow() == 403
 
     def test_valid_user(self):
         """Ensure sigin is successful."""
         self.signin("demo", "P@ssw0rd")
-        assert 200 == self.client.follow()
+        assert self.client.follow() == 200
         assert AUTH_COOKIE in self.client.cookies
         assert XSRF_NAME not in self.client.cookies
         assert "Welcome <b>demo" in self.client.content
@@ -163,17 +163,17 @@ class SignInTestCase(unittest.TestCase, SignInMixin):
         to default page.
         """
         self.signin("demo", "P@ssw0rd")
-        assert 200 == self.client.follow()
+        assert self.client.follow() == 200
         self.client.get("/en/signin")
-        assert 200 == self.client.follow()
+        assert self.client.follow() == 200
 
     def test_xrsf_token_invalid(self):
         client = self.client
-        assert 200 == client.get("/en/signin")
+        assert client.get("/en/signin") == 200
         page = SignInPage(client)
         client.cookies.clear()
         page.submit()
-        assert 200 == client.follow()
+        assert client.follow() == 200
         SignInPage(client)
 
 
@@ -182,35 +182,35 @@ class SignInAJAX(SignInMixin):
         """Ensure sigin page displays field validation errors
         on AJAX call.
         """
-        assert 200 == self.ajax_signin("", "")
+        assert self.ajax_signin("", "") == 200
         errors = self.client.json.errors
-        assert 2 == len(errors)
+        assert len(errors) == 2
         assert AUTH_COOKIE not in self.client.cookies
 
     def test_ajax_unknown_user(self):
         """Ensure sigin page displays general error message
         on AJAX call.
         """
-        assert 200 == self.ajax_signin("test", "password")
+        assert self.ajax_signin("test", "password") == 200
         errors = self.client.json.errors
         assert "__ERROR__" in errors
         assert AUTH_COOKIE not in self.client.cookies
 
     def test_ajax_valid_user(self):
         """Ensure sigin is successful."""
-        assert 207 == self.ajax_signin("demo", "P@ssw0rd")
-        assert 200 == self.client.follow()
+        assert self.ajax_signin("demo", "P@ssw0rd") == 207
+        assert self.client.follow() == 200
         assert AUTH_COOKIE in self.client.cookies
         assert XSRF_NAME not in self.client.cookies
         assert "Welcome <b>demo" in self.client.content
 
     def test_ajax_xrsf_token_invalid(self):
         client = self.client
-        assert 200 == client.get("/en/signin")
+        assert client.get("/en/signin") == 200
         page = SignInPage(client)
         client.cookies.clear()
-        assert 207 == page.ajax_submit()
-        assert 200 == client.follow()
+        assert page.ajax_submit() == 207
+        assert client.follow() == 200
         SignInPage(client)
 
 
@@ -240,7 +240,7 @@ class SignOutTestCase(unittest.TestCase, SignInMixin, SignOutMixin):
     def test_signout_user(self):
         """Ensure sigout is successful."""
         self.signin("demo", "P@ssw0rd")
-        assert 200 == self.client.follow()
+        assert self.client.follow() == 200
         self.signout()
 
 
@@ -257,7 +257,7 @@ class SignUpTestCase(
     def test_validation_errors(self):
         """Ensure signup page displays field validation errors."""
         errors = self.signup()
-        assert 7 == len(errors)
+        assert len(errors) == 7
         assert AUTH_COOKIE not in self.client.cookies
         assert 'class="error"' in self.client.content
 
@@ -273,7 +273,7 @@ class SignUpTestCase(
             question_id="1",
             answer="7",
         )
-        assert ["username"] == errors
+        assert errors == ["username"]
         assert AUTH_COOKIE not in self.client.cookies
 
     def test_registration_succeed(self):
@@ -291,7 +291,7 @@ class SignUpTestCase(
             answer="7",
         )
         assert not errors
-        assert 200 == self.client.follow()
+        assert self.client.follow() == 200
         assert AUTH_COOKIE in self.client.cookies
         assert RESUBMISSION_NAME not in self.client.cookies
         assert "Welcome <b>John Smith" in self.client.content
@@ -315,7 +315,7 @@ class SignUpTestCase(
             answer="7",
         )
         assert not errors
-        assert 200 == self.client.follow()
+        assert self.client.follow() == 200
         assert AUTH_COOKIE in self.client.cookies
         self.signout()
 
@@ -329,7 +329,7 @@ class SignUpTestCase(
             answer="7",
         )
         assert not errors
-        assert 200 == self.client.follow()
+        assert self.client.follow() == 200
         assert AUTH_COOKIE in self.client.cookies
         self.signout()
 
@@ -343,20 +343,20 @@ class SignUpTestCase(
             answer="7",
         )
         # after 2nd attempt the access is forbidden
-        assert 403 == self.client.follow()
+        assert self.client.follow() == 403
 
     def test_if_authenticated_redirect(self):
         """If user is already authenticated redirect
         to default page.
         """
         self.signin("demo", "P@ssw0rd")
-        assert 200 == self.client.follow()
+        assert self.client.follow() == 200
         self.client.get("/en/signup")
-        assert 200 == self.client.follow()
+        assert self.client.follow() == 200
 
     def test_resubmission_token_invalid(self):
         client = self.client
-        assert 200 == client.get("/en/signup")
+        assert client.get("/en/signup") == 200
         page = SignUpPage(client)
         client.cookies[RESUBMISSION_NAME] = "100"
         page.submit()
@@ -378,9 +378,9 @@ try:
             """Ensure signup page displays field validation errors
             on AJAX call.
             """
-            assert 200 == self.ajax_signup()
+            assert self.ajax_signup() == 200
             errors = self.client.json.errors
-            assert 7 == len(errors)
+            assert len(errors) == 7
             assert AUTH_COOKIE not in self.client.cookies
 
 except NotImplementedError:  # pragma: nocover

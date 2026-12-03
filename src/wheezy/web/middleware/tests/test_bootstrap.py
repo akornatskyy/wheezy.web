@@ -36,8 +36,8 @@ class BootstrapWebDefaultsTestCase(unittest.TestCase):
         assert bootstrap_defaults({})(options) is None
 
         required_options = tuple(sorted(options.keys()))
-        assert 12 == len(required_options)
-        assert (
+        assert len(required_options) == 12
+        assert required_options == (
             "AUTH_COOKIE",
             "AUTH_COOKIE_DOMAIN",
             "AUTH_COOKIE_PATH",
@@ -50,7 +50,7 @@ class BootstrapWebDefaultsTestCase(unittest.TestCase):
             "path_router",
             "ticket",
             "translations_manager",
-        ) == required_options
+        )
 
     def test_path_router(self):
         """Ensure required keys exist."""

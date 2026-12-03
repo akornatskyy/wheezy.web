@@ -43,8 +43,10 @@ class BaseHandlerTestCase(unittest.TestCase):
     def test_context(self):
         """context"""
         context = self.handler.context
-        assert ("errors", "locale", "principal") == tuple(
-            sorted(context.keys())
+        assert tuple(sorted(context.keys())) == (
+            "errors",
+            "locale",
+            "principal",
         )
 
 
@@ -69,7 +71,7 @@ class BaseHandlerRoutingTestCase(unittest.TestCase):
         mock_path_for = Mock(return_value="welcome")
         self.options["path_for"] = mock_path_for
 
-        assert "my_site/welcome" == self.handler.path_for("default")
+        assert self.handler.path_for("default") == "my_site/welcome"
         mock_path_for.assert_called_once_with("default")
 
     def test_absolute_url_for(self):
@@ -78,7 +80,7 @@ class BaseHandlerRoutingTestCase(unittest.TestCase):
         self.options["path_for"] = mock_path_for
 
         url = self.handler.absolute_url_for("default")
-        assert "https://python.org/my_site/welcome" == url
+        assert url == "https://python.org/my_site/welcome"
         mock_path_for.assert_called_once_with("default")
 
     def test_redirect_and_see_other(self):
@@ -88,14 +90,14 @@ class BaseHandlerRoutingTestCase(unittest.TestCase):
         self.mock_request.ajax = False
 
         response = self.handler.redirect_for("default")
-        assert 302 == response.status_code
+        assert response.status_code == 302
         url = response.headers[-1][1]
-        assert "https://python.org/my_site/welcome" == url
+        assert url == "https://python.org/my_site/welcome"
 
         response = self.handler.see_other_for("default")
-        assert 303 == response.status_code
+        assert response.status_code == 303
         url = response.headers[-1][1]
-        assert "https://python.org/my_site/welcome" == url
+        assert url == "https://python.org/my_site/welcome"
 
     def test_ajax_redirect_see_other(self):
         """redirect_for and see_other_fori: ajax request."""
@@ -104,14 +106,14 @@ class BaseHandlerRoutingTestCase(unittest.TestCase):
         self.mock_request.ajax = True
 
         response = self.handler.redirect_for("default")
-        assert 207 == response.status_code
+        assert response.status_code == 207
         url = response.headers[-1][1]
-        assert "https://python.org/my_site/welcome" == url
+        assert url == "https://python.org/my_site/welcome"
 
         response = self.handler.see_other_for("default")
-        assert 207 == response.status_code
+        assert response.status_code == 207
         url = response.headers[-1][1]
-        assert "https://python.org/my_site/welcome" == url
+        assert url == "https://python.org/my_site/welcome"
 
 
 class BaseHandlerI18NTestCase(unittest.TestCase):
@@ -128,18 +130,18 @@ class BaseHandlerI18NTestCase(unittest.TestCase):
     def test_locale(self):
         """Ensure default implemenation takes locale from route_args."""
         self.handler.route_args["locale"] = "en"
-        assert "en" == self.handler.locale
+        assert self.handler.locale == "en"
 
     def test_no_locale(self):
         """Ensure default implemenation takes locale from route_args."""
-        assert "" == self.handler.locale
+        assert self.handler.locale == ""
 
     def test_translations(self):
         """Translations returned per current locale."""
         translations_manager = {"en": "en-trans", "uk": "uk-trans"}
         self.handler.route_args["locale"] = "uk"
         self.options["translations_manager"] = translations_manager
-        assert "uk-trans" == self.handler.translations
+        assert self.handler.translations == "uk-trans"
 
     def test_translation(self):
         """By default null_translation returned. Classes drived
@@ -149,11 +151,11 @@ class BaseHandlerI18NTestCase(unittest.TestCase):
 
     def test_gettext(self):
         """gettext."""
-        assert "x" == self.handler.gettext("x")
+        assert self.handler.gettext("x") == "x"
 
     def test_gettext2(self):
         """_."""
-        assert "x" == self.handler._("x")
+        assert self.handler._("x") == "x"
 
 
 class BaseHandlerModelsTestCase(unittest.TestCase):
@@ -169,7 +171,7 @@ class BaseHandlerModelsTestCase(unittest.TestCase):
 
     def test_errors(self):
         """errors is an empty dict."""
-        assert {} == self.handler.errors
+        assert self.handler.errors == {}
 
     def test_try_update_model(self):
         """try_update_model"""
@@ -179,7 +181,7 @@ class BaseHandlerModelsTestCase(unittest.TestCase):
         self.mock_request.form = {"name": ["test"]}
         model = {"name": ""}
         assert self.handler.try_update_model(model)
-        assert "test" == model["name"]
+        assert model["name"] == "test"
 
 
 class BaseHandlerTemplatesTestCase(unittest.TestCase):
@@ -197,7 +199,7 @@ class BaseHandlerTemplatesTestCase(unittest.TestCase):
 
     def test_helpers(self):
         """template helpers."""
-        assert (
+        assert tuple(sorted(self.handler.helpers.keys())) == (
             "_",
             "absolute_url_for",
             "errors",
@@ -207,25 +209,25 @@ class BaseHandlerTemplatesTestCase(unittest.TestCase):
             "resubmission",
             "route_args",
             "xsrf",
-        ) == tuple(sorted(self.handler.helpers.keys()))
+        )
 
     def test_render_template(self):
         """render_template."""
         mock_render_template = Mock(return_value="html")
         self.options["render_template"] = mock_render_template
-        assert "html" == self.handler.render_template("signin.html")
+        assert self.handler.render_template("signin.html") == "html"
         assert mock_render_template.called
 
     def test_render_template_with_kwargs(self):
         """render_template with optional data arguments."""
 
         def render_template(template_name, data):
-            assert "signin.html" == template_name
-            assert 10 == data["test"]
+            assert template_name == "signin.html"
+            assert data["test"] == 10
             return "html"
 
         self.options["render_template"] = render_template
-        assert "html" == self.handler.render_template("signin.html", test=10)
+        assert self.handler.render_template("signin.html", test=10) == "html"
 
     def test_render_response(self):
         """render_response."""
@@ -239,8 +241,8 @@ class BaseHandlerTemplatesTestCase(unittest.TestCase):
         )
         response = self.handler.render_response("signin.html")
         assert mock_render_template.called
-        assert 200 == response.status_code
-        assert "text/plain" == response.content_type
+        assert response.status_code == 200
+        assert response.content_type == "text/plain"
 
     def test_json_response(self):
         """json_response."""
@@ -249,7 +251,7 @@ class BaseHandlerTemplatesTestCase(unittest.TestCase):
         mock_json_response = patcher.start()
         mock_json_response.return_value = "response"
 
-        assert "response" == self.handler.json_response({})
+        assert self.handler.json_response({}) == "response"
 
         patcher.stop()
         mock_json_response.assert_called_once_with({}, "UTF-8")
@@ -288,11 +290,11 @@ class BaseHandlerAuthenticationTestCase(unittest.TestCase):
         self.options["ticket"] = mock_ticket
 
         assert self.handler.getprincipal() is None
-        assert 1 == len(self.handler.cookies)
+        assert len(self.handler.cookies) == 1
         cookie = self.handler.cookies[0]
-        assert "_a" == cookie.name
-        assert "my_site/members" == cookie.path
-        assert "python.org" == cookie.domain
+        assert cookie.name == "_a"
+        assert cookie.path == "my_site/members"
+        assert cookie.domain == "python.org"
 
     def test_getprincipal_renew_ticket(self):
         """ticket decoded but needs renewal."""
@@ -304,13 +306,13 @@ class BaseHandlerAuthenticationTestCase(unittest.TestCase):
         self.options["ticket"] = mock_ticket
 
         principal = self.handler.getprincipal()
-        assert "15747" == principal.id
-        assert 1 == len(self.handler.cookies)
+        assert principal.id == "15747"
+        assert len(self.handler.cookies) == 1
         cookie = self.handler.cookies[0]
-        assert "_a" == cookie.name
-        assert "encrypted" == cookie.value
-        assert "my_site/members" == cookie.path
-        assert "python.org" == cookie.domain
+        assert cookie.name == "_a"
+        assert cookie.value == "encrypted"
+        assert cookie.path == "my_site/members"
+        assert cookie.domain == "python.org"
 
     def test_getprincipal_valid_ticket(self):
         """ticket decoded."""
@@ -321,7 +323,7 @@ class BaseHandlerAuthenticationTestCase(unittest.TestCase):
         self.options["ticket"] = mock_ticket
 
         principal = self.handler.getprincipal()
-        assert "15747" == principal.id
+        assert principal.id == "15747"
         assert not self.handler.cookies
         assert principal == self.handler.principal
 
@@ -351,18 +353,18 @@ class BaseHandlerXSRFTestCase(unittest.TestCase):
         patcher = patch.object(base, "shrink_uuid")
         mock_shrink_uuid = patcher.start()
         mock_shrink_uuid.return_value = "xsrf"
-        assert "xsrf" == self.handler.getxsrf_token()
+        assert self.handler.getxsrf_token() == "xsrf"
         patcher.stop()
-        assert 1 == len(self.handler.cookies)
+        assert len(self.handler.cookies) == 1
         cookie = self.handler.cookies[0]
-        assert "_x" == cookie.name
-        assert "xsrf" == cookie.value
+        assert cookie.name == "_x"
+        assert cookie.value == "xsrf"
 
     def test_getxsrf_cookie(self):
         """XSRF cookie was not supplied with request."""
         self.mock_request.cookies["_x"] = "xsrf"
-        assert "xsrf" == self.handler.getxsrf_token()
-        assert "xsrf" == self.handler.xsrf_token
+        assert self.handler.getxsrf_token() == "xsrf"
+        assert self.handler.xsrf_token == "xsrf"
 
     def test_del_xsrf_cookie(self):
         """delxsrf_token."""
@@ -375,9 +377,9 @@ class BaseHandlerXSRFTestCase(unittest.TestCase):
             }
         )
         self.handler.delxsrf_token()
-        assert 1 == len(self.handler.cookies)
+        assert len(self.handler.cookies) == 1
         cookie = self.handler.cookies[0]
-        assert "_x" == cookie.name
+        assert cookie.name == "_x"
 
     def test_validate_xsrf_token_not_in_form(self):
         """validate_xsrf_token but it is missing in form
@@ -393,9 +395,9 @@ class BaseHandlerXSRFTestCase(unittest.TestCase):
         )
         self.mock_request.form = {}
         assert not self.handler.validate_xsrf_token()
-        assert 1 == len(self.handler.cookies)
+        assert len(self.handler.cookies) == 1
         cookie = self.handler.cookies[0]
-        assert "_x" == cookie.name
+        assert cookie.name == "_x"
         assert cookie.value is None
 
     def test_validate_xsrf_token_no_match(self):
@@ -422,7 +424,7 @@ class BaseHandlerXSRFTestCase(unittest.TestCase):
         """xsrf_widget."""
         self.mock_request.cookies["_x"] = "xsrf"
         widget = self.handler.xsrf_widget()
-        assert '<input type="hidden" name="_x" value="xsrf" />' == widget
+        assert widget == '<input type="hidden" name="_x" value="xsrf" />'
 
 
 class BaseHandlerResibmissionTestCase(unittest.TestCase):
@@ -448,17 +450,17 @@ class BaseHandlerResibmissionTestCase(unittest.TestCase):
                 "HTTP_COOKIE_HTTPONLY": True,
             }
         )
-        assert "0" == self.handler.getresubmission()
-        assert 1 == len(self.handler.cookies)
+        assert self.handler.getresubmission() == "0"
+        assert len(self.handler.cookies) == 1
         cookie = self.handler.cookies[0]
-        assert "_r" == cookie.name
-        assert "0" == cookie.value
+        assert cookie.name == "_r"
+        assert cookie.value == "0"
 
     def test_getresubmission(self):
         """XSRF cookie supplied with request."""
         self.mock_request.cookies["_r"] = "100"
-        assert "100" == self.handler.getresubmission()
-        assert "100" == self.handler.resubmission
+        assert self.handler.getresubmission() == "100"
+        assert self.handler.resubmission == "100"
 
     def test_delresubmission(self):
         """delete resubmission cookie."""
@@ -472,9 +474,9 @@ class BaseHandlerResibmissionTestCase(unittest.TestCase):
         )
         self.mock_request.cookies["_r"] = "100"
         self.handler.delresubmission()
-        assert 1 == len(self.handler.cookies)
+        assert len(self.handler.cookies) == 1
         cookie = self.handler.cookies[0]
-        assert "_r" == cookie.name
+        assert cookie.name == "_r"
         assert cookie.value is None
 
     def test_validate_resubmission_ajax(self):
@@ -511,10 +513,10 @@ class BaseHandlerResibmissionTestCase(unittest.TestCase):
         self.mock_request.cookies["_r"] = "x"
         self.mock_request.form = {"_r": ["x"]}
         assert not self.handler.validate_resubmission()
-        assert 1 == len(self.handler.cookies)
+        assert len(self.handler.cookies) == 1
         cookie = self.handler.cookies[0]
-        assert "_r" == cookie.name
-        assert "0" == cookie.value
+        assert cookie.name == "_r"
+        assert cookie.value == "0"
 
     def test_validate_resubmission(self):
         """validate_resubmission."""
@@ -530,24 +532,24 @@ class BaseHandlerResibmissionTestCase(unittest.TestCase):
         self.mock_request.cookies["_r"] = "247"
         self.mock_request.form = {"_r": ["247"]}
         assert self.handler.validate_resubmission()
-        assert 1 == len(self.handler.cookies)
+        assert len(self.handler.cookies) == 1
         cookie = self.handler.cookies[0]
-        assert "_r" == cookie.name
-        assert "248" == cookie.value
+        assert cookie.name == "_r"
+        assert cookie.value == "248"
 
     def test_resubmission_widget(self):
         """resubmission_widget."""
         self.mock_request.ajax = False
         self.mock_request.cookies["_r"] = "123"
         widget = self.handler.resubmission_widget()
-        assert '<input type="hidden" name="_r" value="123" />' == widget
+        assert widget == '<input type="hidden" name="_r" value="123" />'
 
     def test_resubmission_ajax(self):
         """resubmission_widget in ajax request."""
         self.mock_request.ajax = True
         self.mock_request.cookies["_r"] = "123"
         widget = self.handler.resubmission_widget()
-        assert "" == widget
+        assert widget == ""
 
 
 class RedirectRouteHandlerTestCase(unittest.TestCase):
@@ -573,29 +575,29 @@ class RedirectRouteHandlerTestCase(unittest.TestCase):
         """get."""
         self.mock_request.ajax = False
         response = self.handler.get()
-        assert 302 == response.status_code
-        assert "https://python.org/my_site/welcome" == response.headers[-1][1]
+        assert response.status_code == 302
+        assert response.headers[-1][1] == "https://python.org/my_site/welcome"
 
     def test_redirect_http_get_ajax(self):
         """get in ajax request."""
         self.mock_request.ajax = True
         response = self.handler.get()
-        assert 207 == response.status_code
-        assert "https://python.org/my_site/welcome" == response.headers[-1][1]
+        assert response.status_code == 207
+        assert response.headers[-1][1] == "https://python.org/my_site/welcome"
 
     def test_redirect_http_post(self):
         """post."""
         self.mock_request.ajax = False
         response = self.handler.post()
-        assert 302 == response.status_code
-        assert "https://python.org/my_site/welcome" == response.headers[-1][1]
+        assert response.status_code == 302
+        assert response.headers[-1][1] == "https://python.org/my_site/welcome"
 
     def test_redirect_http_post_ajax(self):
         """post in ajax request."""
         self.mock_request.ajax = True
         response = self.handler.post()
-        assert 207 == response.status_code
-        assert "https://python.org/my_site/welcome" == response.headers[-1][1]
+        assert response.status_code == 207
+        assert response.headers[-1][1] == "https://python.org/my_site/welcome"
 
 
 class RedirectHandlerTestCase(unittest.TestCase):
@@ -617,15 +619,15 @@ class RedirectHandlerTestCase(unittest.TestCase):
         """get."""
         self.mock_request.method = "GET"
         response = redirect_handler("welcome")(self.mock_request)
-        assert 302 == response.status_code
-        assert "https://python.org/my_site/welcome" == response.headers[-1][1]
+        assert response.status_code == 302
+        assert response.headers[-1][1] == "https://python.org/my_site/welcome"
 
     def test_redirect_http_post(self):
         """post."""
         self.mock_request.method = "POST"
         response = redirect_handler("welcome")(self.mock_request)
-        assert 302 == response.status_code
-        assert "https://python.org/my_site/welcome" == response.headers[-1][1]
+        assert response.status_code == 302
+        assert response.headers[-1][1] == "https://python.org/my_site/welcome"
 
 
 class PermanentRedirectHandlerTestCase(unittest.TestCase):
@@ -647,12 +649,12 @@ class PermanentRedirectHandlerTestCase(unittest.TestCase):
         """get."""
         self.mock_request.method = "GET"
         response = permanent_redirect_handler("welcome")(self.mock_request)
-        assert 301 == response.status_code
-        assert "https://python.org/my_site/welcome" == response.headers[-1][1]
+        assert response.status_code == 301
+        assert response.headers[-1][1] == "https://python.org/my_site/welcome"
 
     def test_redirect_http_post(self):
         """post."""
         self.mock_request.method = "POST"
         response = permanent_redirect_handler("welcome")(self.mock_request)
-        assert 301 == response.status_code
-        assert "https://python.org/my_site/welcome" == response.headers[-1][1]
+        assert response.status_code == 301
+        assert response.headers[-1][1] == "https://python.org/my_site/welcome"

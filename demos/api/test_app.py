@@ -33,29 +33,33 @@ class WSGIAPIClient(WSGIClient):
 
 class TaskMixin:
     def list_task(self):
-        assert 200 == self.client.get(self.path_for("task_list"))
+        assert self.client.get(self.path_for("task_list")) == 200
         return self.client.json
 
     def get_task(self, task_id):
-        if 200 != self.client.get(self.path_for("task", task_id=task_id)):
+        if self.client.get(self.path_for("task", task_id=task_id)) != 200:
             return None
         return self.client.json
 
     def add_task(self, task):
-        if 201 != self.client.json_post(self.path_for("task_list"), task):
+        if self.client.json_post(self.path_for("task_list"), task) != 201:
             return None
         return self.client.json
 
     def update_task(self, task):
-        if 200 != self.client.json_put(
-            self.path_for("task", task_id=task["task_id"]), task
+        if (
+            self.client.json_put(
+                self.path_for("task", task_id=task["task_id"]), task
+            )
+            != 200
         ):
             return None
         return self.client.json
 
     def remove_task(self, task_id):
-        if 200 != self.client.json_delete(
-            self.path_for("task", task_id=task_id)
+        if (
+            self.client.json_delete(self.path_for("task", task_id=task_id))
+            != 200
         ):
             return None
         return self.client.json
@@ -75,9 +79,9 @@ class APITestCase(unittest.TestCase, TaskMixin):
 
     def test_get_not_found(self):
         assert not self.get_task(task_id="0")
-        assert 404 == self.client.status_code
+        assert self.client.status_code == 404
         assert not self.get_task(task_id="x")
-        assert 404 == self.client.status_code
+        assert self.client.status_code == 404
 
     def test_get(self):
         r = self.get_task(task_id="1")
@@ -85,11 +89,11 @@ class APITestCase(unittest.TestCase, TaskMixin):
 
     def test_add_bad_request(self):
         assert not self.add_task({"x": ""})
-        assert 400 == self.client.status_code
+        assert self.client.status_code == 400
 
     def test_add_validation_erros(self):
         assert not self.add_task({"title": ""})
-        assert 200 == self.client.status_code
+        assert self.client.status_code == 200
         assert "errors" in self.client.json
 
     def test_add(self):
@@ -100,11 +104,11 @@ class APITestCase(unittest.TestCase, TaskMixin):
 
     def test_update_bad_request(self):
         assert not self.update_task({"task_id": "1", "x": ""})
-        assert 400 == self.client.status_code
+        assert self.client.status_code == 400
 
     def test_update_not_found(self):
         assert not self.update_task({"task_id": "0"})
-        assert 404 == self.client.status_code
+        assert self.client.status_code == 404
 
     def test_update_validation_errors(self):
         assert self.update_task({"task_id": "1", "title": ""})
@@ -114,13 +118,13 @@ class APITestCase(unittest.TestCase, TaskMixin):
         r = self.update_task({"task_id": "1", "title": "Test"})
         assert r and "errors" not in r
         r = self.get_task(task_id="1")
-        assert "Test" == r.task.title
+        assert r.task.title == "Test"
         r = self.list_task()
         assert "Test" in [t.title for t in r.tasks]
 
     def test_delete_not_found(self):
         assert not self.remove_task(task_id="0")
-        assert 404 == self.client.status_code
+        assert self.client.status_code == 404
 
     def test_delete(self):
         r = self.add_task({"title": "Test"})
