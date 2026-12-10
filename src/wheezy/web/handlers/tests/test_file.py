@@ -30,6 +30,23 @@ class FileHandlerTestCase(unittest.TestCase):
         response = self.handler.get()
         assert response.status_code == 403
 
+    def test_get_sibling_with_root_prefix(self):
+        """A sibling path sharing the root name as prefix is forbidden."""
+        handler = handler_factory(
+            FileHandler,
+            self.mock_request,
+            root=os.path.join(rootdir, "static"),
+        )
+        self.route_args["path"] = "../static-secret/x.txt"
+        assert handler.get().status_code == 403
+
+    def test_get_absolute_path_outside_root(self):
+        """An absolute path outside the root is forbidden."""
+        self.route_args["path"] = os.path.abspath(
+            os.path.join(rootdir, "..", "__init__.py")
+        )
+        assert self.handler.get().status_code == 403
+
     def test_get_not_found(self):
         """Requested file not found, respond with HTTP not found."""
         self.route_args["path"] = "not_found.txt"

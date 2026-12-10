@@ -31,7 +31,7 @@ class FileHandler(MethodHandler):
         path = route_args["path"]
         assert path
         abspath = os.path.abspath(os.path.join(self.root, path))
-        if not abspath.startswith(self.root):
+        if os.path.commonpath((abspath, self.root)) != self.root:
             return forbidden()
         if not os.path.exists(abspath):
             return not_found()
